@@ -29,3 +29,6 @@ original/
 # notification deferred until the corpus settles.
 remaster/
 .DS_Store
+
+# Rendering README.qmd writes the report here too; the tracked copy is report/.
+/coppock_green_porter_2022_report.pdf
