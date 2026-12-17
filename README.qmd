@@ -8,6 +8,13 @@ format:
     toc: true
   pdf:
     output-file: coppock_green_porter_2022_report.pdf
+    # Long file names in inline code have no break points, so they ran past the margin:
+    # allow a line break after every underscore, and let URLs break anywhere.
+    include-in-header:
+      text: |
+        \usepackage{xurl}
+        \let\oldunderscore\_
+        \renewcommand{\_}{\oldunderscore\allowbreak}
     toc: true
     toc-depth: 2
     number-sections: true
@@ -153,7 +160,11 @@ tibble(
   )
 ) |>
   kable(booktabs = TRUE, caption = "Original archive, run script by script in a clean R session") |>
-  latex_only(\(k) kable_styling(k, latex_options = c("striped", "hold_position", "scale_down")))
+  latex_only(\(k) k |>
+    kable_styling(latex_options = c("striped", "hold_position"), font_size = 7) |>
+    column_spec(1, width = "4.6cm") |>
+    column_spec(2, width = "3.8cm") |>
+    column_spec(3, width = "3.8cm"))
 ```
 
 **Classification**: resolvable. One script fails and the fix is arithmetic rather than a change of method.
@@ -201,7 +212,10 @@ gt |>
   arrange(float, .locale = "en") |>
   rename(`Table or figure` = float) |>
   kable(booktabs = TRUE, caption = "Ground truth, by published object") |>
-  latex_only(\(k) kable_styling(k, latex_options = c("striped", "hold_position")))
+  latex_only(\(k) k |>
+    kable_styling(latex_options = c("striped", "hold_position"), font_size = 8) |>
+    column_spec(1, width = "3.8cm") |>
+    column_spec(2:6, width = "1.7cm"))
 ```
 
 Every value in the `value_paper` column of `ground_truth/coppock_green_porter_2022_ground_truth.csv` was read off the published article or its appendix, and it is stored as the string the article prints rather than as a number, because a double does not record how many decimals were on the page. A value agrees when the rewrite's number, printed to that precision, gives the same digits.
@@ -220,7 +234,11 @@ gt |>
   kable(booktabs = TRUE,
         caption = paste("The", n_rewrite_fail - n_b3,
                         "claims outside Table B.3 the rewrite does not match")) |>
-  latex_only(\(k) kable_styling(k, latex_options = c("striped", "hold_position", "scale_down")))
+  latex_only(\(k) k |>
+    kable_styling(latex_options = c("striped", "hold_position"), font_size = 8) |>
+    column_spec(1, width = "6.2cm") |>
+    column_spec(2:3, width = "2cm") |>
+    column_spec(4, width = "2.4cm"))
 ```
 
 `defect_locus` records where the fault lies, because a mismatch otherwise reads as a failure of the rewrite and here never is. `paper_internal` means the article disagrees with its own tables, `archive` that the deposit cannot support the claim, and `environment` that a package moved underneath the deposited code.
@@ -268,7 +286,10 @@ published_claims |>
   arrange(float, .locale = "en") |>
   rename(`Published object` = float) |>
   kable(booktabs = TRUE, caption = "Published numbers, and how many of them are checked") |>
-  latex_only(\(k) kable_styling(k, latex_options = c("striped", "hold_position", "scale_down")))
+  latex_only(\(k) k |>
+    kable_styling(latex_options = c("striped", "hold_position"), font_size = 8) |>
+    column_spec(1, width = "5cm") |>
+    column_spec(2:4, width = "2.6cm"))
 ```
 
 **Two instruments, not one.** `ground_truth/build_ground_truth.R` and `maintained/in_text_claims.R` reach the same claimed numbers from the same files in `maintained/output/` by separate paths, each doing its own selection, unit conversion and rounding. The build pivots each output file long and matches coefficient keys; the claims file filters row by row and prints each value beside the sentence that states it. Neither refits: estimation happens once, in the analysis scripts, and only derivation happens twice.
@@ -332,7 +353,10 @@ tibble(
   )
 ) |>
   kable(booktabs = TRUE, caption = "Maintained rewrite: one script per published object") |>
-  latex_only(\(k) kable_styling(k, latex_options = c("striped", "hold_position", "scale_down")))
+  latex_only(\(k) k |>
+    kable_styling(latex_options = c("striped", "hold_position"), font_size = 8) |>
+    column_spec(1, width = "4.8cm") |>
+    column_spec(2, width = "8.6cm"))
 ```
 
 Every script writes a full-precision `.csv` of every coefficient it estimates, a `_gof.csv` of the R-squared, sample size and cluster count that sit at the foot of the published table, and a `.tex` rendering with the same rows and columns as the published table, so a reader can compare them line by line. The summary rows are written out rather than read back off the formatted table, for the same reason the coefficients are: reading a rounded cell and rounding it again manufactures mismatches.
